@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200px" height="400px" viewBox="0 0 1200 400" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient x1="0%" y1="0%" x2="100%" y2="100%" id="gradient">
+            <stop stop-color="#2C3E50" offset="0%"></stop>
+            <stop stop-color="#3498DB" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect fill="url(#gradient)" x="0" y="0" width="1200" height="400"></rect>
+        
+        <!-- Decorative Elements -->
+        <g transform="translate(100, 50)" opacity="0.1" fill="#FFFFFF">
+            <rect x="0" y="0" width="200" height="300" rx="10"></rect>
+            <rect x="20" y="40" width="160" height="10" rx="5"></rect>
+            <rect x="20" y="70" width="120" height="10" rx="5"></rect>
+            <rect x="20" y="100" width="140" height="10" rx="5"></rect>
+        </g>
+        
+        <g transform="translate(900, 100)" opacity="0.1" fill="#FFFFFF">
+            <circle cx="50" cy="50" r="40"></circle>
+            <rect x="30" y="40" width="40" height="20" rx="10"></rect>
+        </g>
+        
+        <g transform="translate(800, 250)" opacity="0.1" fill="#FFFFFF">
+            <path d="M0,0 L40,0 L50,20 L40,40 L0,40 L10,20 Z"></path>
+        </g>
+        
+        <g transform="translate(200, 300)" opacity="0.1" fill="#FFFFFF">
+            <circle cx="25" cy="25" r="25"></circle>
+        </g>
+    </g>
+</svg> 

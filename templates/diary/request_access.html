@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Request Access - {{ entry.title }} - Serene Script{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card animate-fade-in">
+                <div class="card-body">
+                    <h2 class="mb-4">
+                        <i class="bi bi-key me-2"></i>Request Access
+                    </h2>
+                    
+                    <div class="mb-4">
+                        <h4>Entry Details</h4>
+                        <p class="mb-1">
+                            <strong>Title:</strong> {{ entry.title }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Author:</strong> {{ entry.user.username }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Created:</strong> {{ entry.created_at|date:"F j, Y" }}
+                        </p>
+                    </div>
+
+                    <form method="post" class="animate-fade-in" style="animation-delay: 0.2s">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>Send Request
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

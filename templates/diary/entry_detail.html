@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ entry.title }} - Serene Script{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card template-{{ entry.template|default:'default' }} animate-fade-in">
+            <div class="card-body">
+                <h2 class="card-title font-{{ entry.font|default:'default' }}">
+                    {{ entry.title }}
+                    {% if entry.is_public %}
+                        <span class="badge bg-info">Public</span>
+                    {% endif %}
+                </h2>
+                <p class="text-muted">
+                    Written by {{ entry.user.username }} on {{ entry.created_at|date:"F j, Y" }}
+                    {% if entry.updated_at != entry.created_at %}
+                        <br>Last updated on {{ entry.updated_at|date:"F j, Y" }}
+                    {% endif %}
+                </p>
+
+                {% if can_view %}
+                    <div class="card-text mb-4 font-{{ entry.font|default:'default' }}">
+                        {{ entry.content|linebreaks }}
+                    </div>
+                    
+                    {% if user == entry.user %}
+                        <div class="btn-group">
+                            <a href="{% url 'edit_entry' entry.pk %}" class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-2"></i>Edit
+                            </a>
+                            <a href="{% url 'share_entry' entry.pk %}" class="btn btn-success">
+                                <i class="bi bi-share me-2"></i>Share
+                            </a>
+                            <a href="{% url 'export_pdf' entry.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-file-pdf me-2"></i>Export PDF
+                            </a>
+                            <a href="{% url 'delete_entry' entry.pk %}" class="btn btn-danger">
+                                <i class="bi bi-trash me-2"></i>Delete
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        This entry is public but requires access permission.
+                        <a href="{% url 'request_access' entry.pk %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-key me-2"></i>Request Access
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% comment %}Add specific font styling based on the entry's font{% endcomment %}
+{% if entry.font %}
+<style>
+    .font-{{ entry.font }} {
+        {% if entry.font == 'default' %}
+        font-family: 'Poppins', sans-serif !important;
+        {% elif entry.font == 'playfair' %}
+        font-family: 'Playfair Display', serif !important;
+        {% elif entry.font == 'roboto-slab' %}
+        font-family: 'Roboto Slab', serif !important;
+        {% elif entry.font == 'merriweather' %}
+        font-family: 'Merriweather', serif !important;
+        {% elif entry.font == 'dancing' %}
+        font-family: 'Dancing Script', cursive !important;
+        {% elif entry.font == 'comic' %}
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        {% elif entry.font == 'impact' %}
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        {% elif entry.font == 'courier' %}
+        font-family: 'Courier New', monospace !important;
+        {% elif entry.font == 'pacifico' %}
+        font-family: 'Pacifico', cursive !important;
+        {% endif %}
+    }
+    
+    .font-{{ entry.font }} * {
+        font-family: inherit !important;
+    }
+</style>
+{% endif %}
+
+</style>
+{% endblock %} 

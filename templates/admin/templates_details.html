@@ -1,0 +1,68 @@
+{% extends "admin/custom_admin_base.html" %}
+{% load i18n static %}
+
+{% block title %}Templates Details - {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block stats %}
+<div class="stat-card">
+  <h3>Total Templates</h3>
+  <div class="stat-value">{{ total_templates }}</div>
+</div>
+<div class="stat-card">
+  <h3>Premium Templates</h3>
+  <div class="stat-value">{{ premium_templates }}</div>
+</div>
+<div class="stat-card">
+  <h3>Free Templates</h3>
+  <div class="stat-value">{{ free_templates }}</div>
+</div>
+{% endblock %}
+
+{% block data_content %}
+<h2>Templates List</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Type</th>
+      <th>Price</th>
+      <th>CSS File</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for template in templates %}
+    <tr>
+      <td>{{ template.name }}</td>
+      <td>{{ template.description|truncatechars:50 }}</td>
+      <td>
+        {% if template.is_premium %}
+          <span style="color: gold;">Premium</span>
+        {% else %}
+          <span style="color: green;">Free</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if template.price %}
+          ${{ template.price }}
+        {% else %}
+          Free
+        {% endif %}
+      </td>
+      <td>
+        {% if template.css_file %}
+          <a href="{{ template.css_file.url }}" target="_blank">View CSS</a>
+        {% else %}
+          No file
+        {% endif %}
+      </td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:diary_template_change' template.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:diary_template_delete' template.id %}" class="action-button delete-button">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

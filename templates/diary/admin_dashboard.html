@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Serene Script{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="bi bi-speedometer2"></i>
+                <span>Admin Panel</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="sidebar-section-label">Management</p>
+            <a class="sidebar-link {% if active_tab == 'overview' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                <i class="bi bi-grid-1x2-fill"></i> Overview
+            </a>
+            <a class="sidebar-link {% if active_tab == 'users' %}active{% endif %}" href="{% url 'admin_users_details' %}">
+                <i class="bi bi-people-fill"></i> Users
+            </a>
+            <a class="sidebar-link {% if active_tab == 'entries' %}active{% endif %}" href="{% url 'admin_entries_details' %}">
+                <i class="bi bi-journal-richtext"></i> Entries
+            </a>
+            <a class="sidebar-link {% if active_tab == 'access_requests' %}active{% endif %}" href="{% url 'admin_access_requests' %}">
+                <i class="bi bi-key-fill"></i> Access Requests
+            </a>
+
+            <p class="sidebar-section-label mt-3">Reports</p>
+            <a class="sidebar-link" href="#" data-bs-toggle="modal" data-bs-target="#exportModal">
+                <i class="bi bi-file-earmark-arrow-down-fill"></i> Export Data
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="admin-main">
+
+        <!-- Top Bar -->
+        <div class="admin-topbar">
+            <div>
+                <h1 class="admin-page-title">Dashboard Overview</h1>
+                <p class="admin-page-subtitle">Welcome back, manage your app from here</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" id="refreshStats">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                    <i class="bi bi-gear-fill me-1"></i> Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- ── STAT CARDS ── -->
+        <div class="stat-grid">
+            <div class="stat-card stat-card-purple">
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-number" id="totalUsers">{{ total_users }}</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-sub">Premium: <strong id="premiumUsers">{{ premium_users }}</strong></div>
+            </div>
+            <div class="stat-card stat-card-cyan">
+                <div class="stat-icon"><i class="bi bi-journal-richtext"></i></div>
+                <div class="stat-number" id="totalEntries">{{ total_entries }}</div>
+                <div class="stat-label">Total Entries</div>
+                <div class="stat-sub">Public: <strong>{{ public_entries }}</strong></div>
+            </div>
+            <div class="stat-card stat-card-amber">
+                <div class="stat-icon"><i class="bi bi-key-fill"></i></div>
+                <div class="stat-number" id="pendingRequests">{{ pending_requests }}</div>
+                <div class="stat-label">Access Requests</div>
+                <div class="stat-sub">Pending approval</div>
+            </div>
+            <div class="stat-card stat-card-pink">
+                <div class="stat-icon"><i class="bi bi-share-fill"></i></div>
+                <div class="stat-number">{{ active_shares }}</div>
+                <div class="stat-label">Active Shares</div>
+                <div class="stat-sub">Shared entries</div>
+            </div>
+        </div>
+
+        <!-- ── RECENT ACTIVITY ── -->
+        <div class="admin-grid-2">
+            <!-- Recent Entries -->
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <span><i class="bi bi-journal-text me-2"></i>Recent Entries</span>
+                </div>
+                <div class="admin-panel-body">
+                    {% for entry in recent_entries %}
+                    <div class="activity-item">
+                        <div class="activity-avatar purple">
+                            {{ entry.user.username|slice:":1"|upper }}
+                        </div>
+                        <div class="activity-info">
+                            <div class="activity-title">{{ entry.title }}</div>
+                            <div class="activity-meta">by {{ entry.user.username }}</div>
+                        </div>
+                        <div class="activity-time">{{ entry.created_at|timesince }} ago</div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-journal-x"></i>
+                        <p>No recent entries</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recent Access Requests -->
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <span><i class="bi bi-envelope-open me-2"></i>Recent Requests</span>
+                </div>
+                <div class="admin-panel-body">
+                    {% for request in recent_requests %}
+                    <div class="activity-item">
+                        <div class="activity-avatar cyan">
+                            {{ request.requester.username|slice:":1"|upper }}
+                        </div>
+                        <div class="activity-info">
+                            <div class="activity-title">{{ request.requester.username }}</div>
+                            <div class="activity-meta">→ {{ request.diary_entry.title }}</div>
+                        </div>
+                        <div class="activity-time">{{ request.requested_at|timesince }} ago</div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No recent requests</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ── EXPORT MODAL ── -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modern-modal">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-arrow-down me-2 text-primary"></i>Export Data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'admin_export' %}" method="post">
+                    {% csrf_token %}
+                    <p class="text-muted small mb-3">Select which data to include in the export:</p>
+                    <div class="export-check-group mb-3">
+                        <label class="export-check-item">
+                            <input type="checkbox" id="exportUsers" name="export_users">
+                            <span><i class="bi bi-people me-2"></i>Users</span>
+                        </label>
+                        <label class="export-check-item">
+                            <input type="checkbox" id="exportEntries" name="export_entries">
+                            <span><i class="bi bi-journal-text me-2"></i>Entries</span>
+                        </label>
+                        <label class="export-check-item">
+                            <input type="checkbox" id="exportRequests" name="export_requests">
+                            <span><i class="bi bi-key me-2"></i>Access Requests</span>
+                        </label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Export Format</label>
+                        <select class="form-select" name="format">
+                            <option value="csv">CSV (.csv)</option>
+                            <option value="xlsx">Excel (.xlsx)</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-download me-2"></i>Export</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── SETTINGS MODAL ── -->
+<div class="modal fade" id="settingsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modern-modal">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-gear me-2 text-primary"></i>Dashboard Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'admin_settings' %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Items per page</label>
+                        <input type="number" class="form-control" name="items_per_page" value="{{ settings.items_per_page }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Auto-refresh interval (seconds)</label>
+                        <input type="number" class="form-control" name="refresh_interval" value="{{ settings.refresh_interval }}">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-2"></i>Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ── ADMIN LAYOUT ── */
+.admin-layout {
+    display: flex;
+    gap: 0;
+    min-height: calc(100vh - 8rem);
+    margin: -1.5rem;
+}
+
+/* ── SIDEBAR ── */
+.admin-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #1e1b4b 0%, #312e81 60%, #4f46e5 100%);
+    border-radius: 20px 0 0 20px;
+    padding: 2rem 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-brand {
+    display: flex; align-items: center; gap: 0.7rem;
+    color: #fff; font-weight: 700; font-size: 1.05rem;
+}
+.sidebar-brand i { font-size: 1.4rem; color: #a78bfa; }
+
+.sidebar-nav { padding: 1.5rem 1rem; flex: 1; }
+
+.sidebar-section-label {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 0 0.6rem;
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 12px;
+    color: rgba(255,255,255,0.72);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 3px;
+    transition: all 0.25s ease;
+}
+
+.sidebar-link i { font-size: 1rem; }
+
+.sidebar-link:hover {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(90deg, rgba(167,139,250,0.25), rgba(167,139,250,0.10));
+    color: #c4b5fd;
+    border-left: 3px solid #a78bfa;
+}
+
+/* ── MAIN ── */
+.admin-main {
+    flex: 1;
+    background: #f0f4ff;
+    padding: 2rem 2rem 2rem 2rem;
+    border-radius: 0 20px 20px 0;
+    overflow-y: auto;
+}
+
+/* Top bar */
+.admin-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.admin-page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1e1b4b;
+    margin: 0;
+}
+
+.admin-page-subtitle {
+    color: #6b7280;
+    font-size: 0.88rem;
+    margin: 0.2rem 0 0;
+}
+
+/* Stat grid */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    border-radius: 18px;
+    padding: 1.4rem 1.5rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -20px;
+    width: 110px; height: 110px;
+    background: rgba(255,255,255,0.10);
+    border-radius: 50%;
+}
+
+.stat-card-purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); box-shadow: 0 8px 24px rgba(124,58,237,0.30); }
+.stat-card-cyan   { background: linear-gradient(135deg, #06b6d4, #0284c7); box-shadow: 0 8px 24px rgba(6,182,212,0.30); }
+.stat-card-amber  { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 24px rgba(245,158,11,0.30); }
+.stat-card-pink   { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 8px 24px rgba(236,72,153,0.30); }
+
+.stat-icon { font-size: 1.6rem; opacity: 0.85; margin-bottom: 0.6rem; }
+.stat-number { font-size: 2.2rem; font-weight: 800; font-family: 'Inter', sans-serif; line-height: 1; }
+.stat-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.85; margin-top: 0.3rem; }
+.stat-sub { font-size: 0.78rem; opacity: 0.72; margin-top: 0.4rem; }
+
+/* Activity panels */
+.admin-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem;
+}
+
+@media (max-width: 900px) {
+    .admin-grid-2 { grid-template-columns: 1fr; }
+    .admin-layout { flex-direction: column; }
+    .admin-sidebar { width: 100%; border-radius: 20px 20px 0 0; }
+    .admin-main { border-radius: 0 0 20px 20px; }
+}
+
+.admin-panel {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.08);
+}
+
+.admin-panel-header {
+    padding: 1.1rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #1e1b4b;
+    border-bottom: 1px solid rgba(124,58,237,0.08);
+    background: linear-gradient(90deg, rgba(124,58,237,0.04), transparent);
+}
+
+.admin-panel-body { padding: 0.4rem 0; }
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.4rem;
+    border-bottom: 1px solid rgba(124,58,237,0.05);
+    transition: background 0.2s;
+}
+
+.activity-item:last-child { border-bottom: none; }
+.activity-item:hover { background: rgba(124,58,237,0.03); }
+
+.activity-avatar {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem; color: #fff;
+    flex-shrink: 0;
+}
+
+.activity-avatar.purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+.activity-avatar.cyan   { background: linear-gradient(135deg, #06b6d4, #0284c7); }
+
+.activity-info { flex: 1; min-width: 0; }
+.activity-title { font-weight: 600; font-size: 0.88rem; color: #1e1b4b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-meta { font-size: 0.76rem; color: #6b7280; margin-top: 2px; }
+.activity-time { font-size: 0.74rem; color: #9ca3af; white-space: nowrap; }
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #9ca3af;
+}
+.empty-state i { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+.empty-state p { font-size: 0.85rem; margin: 0; }
+
+/* Modals */
+.modern-modal {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(124,58,237,0.18);
+}
+
+.export-check-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.export-check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid rgba(124,58,237,0.15);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.export-check-item:hover { border-color: #7c3aed; background: rgba(124,58,237,0.04); }
+.export-check-item input { accent-color: #7c3aed; }
+</style>
+
+{% block extra_js %}
+<script>
+    function refreshStats() {
+        fetch("{% url 'admin_stats' %}")
+            .then(r => r.json())
+            .then(data => {
+                document.querySelector('#totalUsers').textContent = data.total_users;
+                document.querySelector('#premiumUsers').textContent = data.premium_users;
+                document.querySelector('#totalEntries').textContent = data.total_entries;
+                document.querySelector('#pendingRequests').textContent = data.pending_requests;
+            });
+    }
+    document.querySelector('#refreshStats').addEventListener('click', refreshStats);
+    var interval = parseInt("{{ settings.refresh_interval|default:0 }}");
+    if (interval > 0) setInterval(refreshStats, interval * 1000);
+</script>
+{% endblock %}
+{% endblock %}

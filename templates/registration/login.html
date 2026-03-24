@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login - Serene Script{% endblock %}
+
+{% block body_class %}auth-page-body{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="auth-brand-logo">
+    <i class="bi bi-journal-text me-2"></i>Serene Script
+</a>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <!-- Left decorative panel -->
+        <div class="auth-panel-left d-none d-md-flex">
+            <div class="auth-panel-content">
+                <div class="auth-logo mb-4">
+                    <i class="bi bi-journal-text" style="font-size:3rem;"></i>
+                </div>
+                <h2 class="fw-bold mb-3">Welcome Back</h2>
+                <p class="opacity-75 mb-0">Your stories, thoughts and memories are waiting for you.</p>
+                <div class="auth-dots mt-5">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="auth-panel-right">
+            <div class="auth-form-inner">
+                <h3 class="auth-title mb-1">Sign in</h3>
+                <p class="text-muted mb-4" style="font-size:.9rem;">Enter your credentials to continue</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </button>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'password_reset_request' %}" class="auth-link">Forgot your password?</a>
+                    </div>
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <span class="text-muted" style="font-size:.88rem;">Don't have an account?</span>
+                        <a href="{% url 'signup' %}" class="btn btn-outline-primary ms-2 btn-sm">Create Account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Remove padding from base template */
+body.auth-page-body { padding-top: 0 !important; }
+.auth-page-body main.container { padding: 0 !important; max-width: 100%; margin: 0; }
+
+.auth-brand-logo {
+    position: absolute;
+    top: 2rem;
+    left: 2.5rem;
+    z-index: 100;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff; /* fits well on the purple left panel */
+    text-decoration: none;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+}
+.auth-brand-logo:hover { color: #f0f4ff; }
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    width: 100vw;
+}
+
+.auth-card {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.auth-panel-left {
+    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+    color: #fff;
+    flex: 0 0 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-panel-left::before {
+    content: '';
+    position: absolute;
+    top: -10%; right: -10%;
+    width: 40vw; height: 40vw;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+}
+
+.auth-panel-left::after {
+    content: '';
+    position: absolute;
+    bottom: -15%; left: -10%;
+    width: 30vw; height: 30vw;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+}
+
+.auth-panel-content { position: relative; z-index: 1; text-align: center; }
+
+.auth-dots span {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    margin-right: 6px;
+}
+.auth-dots span:first-child { background: rgba(255,255,255,0.9); }
+
+.auth-panel-right {
+    flex: 1;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 4rem;
+}
+
+.auth-form-inner { width: 100%; max-width: 500px; }
+
+.auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1e1b4b;
+}
+
+.auth-link {
+    color: #7c3aed;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+}
+.auth-link:hover { text-decoration: underline; }
+
+/* Responsive tweaks for logo on mobile where left panel disappears */
+@media (max-width: 767.98px) {
+    .auth-brand-logo { color: var(--primary); }
+}
+</style>
+{% endblock %}

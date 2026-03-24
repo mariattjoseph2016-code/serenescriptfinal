@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Requests - Serene Script{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card animate-fade-in">
+                <div class="card-body">
+                    <h2 class="mb-4">
+                        <i class="bi bi-envelope-paper me-2"></i>Access Requests
+                    </h2>
+
+                    {% if requests %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Requester</th>
+                                        <th>Entry Title</th>
+                                        <th>Message</th>
+                                        <th>Requested At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in requests %}
+                                        <tr class="animate-fade-in">
+                                            <td>
+                                                <i class="bi bi-person-circle me-2"></i>
+                                                {{ request.requester.username }}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'view_entry' request.diary_entry.pk %}" class="entry-title">
+                                                    {{ request.diary_entry.title }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                {% if request.message %}
+                                                    <p class="mb-0 small"><i class="bi bi-chat-left-text me-1 text-muted"></i>{{ request.message }}</p>
+                                                {% else %}
+                                                    <span class="text-muted small fst-italic">No message</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <i class="bi bi-clock me-2 text-muted"></i>
+                                                {{ request.requested_at|date:"F j, Y, g:i a" }}
+                                            </td>
+                                            <td>
+                                                <div class="action-buttons d-flex gap-2">
+                                                    <form method="post" action="{% url 'process_request' request.pk 'approve' %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-sm btn-success">
+                                                            <i class="bi bi-check-circle me-1"></i>Approve
+                                                        </button>
+                                                    </form>
+                                                    <form method="post" action="{% url 'process_request' request.pk 'reject' %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-sm btn-danger">
+                                                            <i class="bi bi-x-circle me-1"></i>Reject
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="feature-icon">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h3 class="text-muted">No Pending Requests</h3>
+                            <p class="text-muted">You don't have any pending access requests at the moment.</p>
+                            <a href="{% url 'home' %}" class="btn btn-primary mt-3">
+                                <i class="bi bi-house me-2"></i>Return to Home
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

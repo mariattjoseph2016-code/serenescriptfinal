@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Serene Script{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+    <div class="hero-section mb-5">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="display-4 fw-bold mb-3">Welcome to Serene Script</h1>
+                <p class="lead mb-4">A secure journaling platform where you can freely capture personal memories and request access to explore stories shared by the community.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'signup' %}" class="btn btn-primary btn-lg">Get Started</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h3>Private & Secure</h3>
+                    <p>Your memories are safe with our secure storage and privacy controls.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="bi bi-share"></i>
+                    </div>
+                    <h3>Easy Sharing</h3>
+                    <p>Share your memories with loved ones while maintaining control.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="bi bi-palette"></i>
+                    </div>
+                    <h3>Beautiful Designs</h3>
+                    <p>Customize your diary with premium templates and fonts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <!-- Page Header -->
+    <div class="home-header mb-4">
+        <div>
+            <h1 class="home-title"><i class="bi bi-journal-text me-2"></i>My Diary</h1>
+            <p class="home-subtitle">{{ user_entries.count }} entr{{ user_entries.count|pluralize:'y,ies' }} written</p>
+        </div>
+        {% if not user.is_superuser %}
+        <a href="{% url 'create_entry' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Entry
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if user_entries %}
+                {% for entry in user_entries %}
+                    <div class="entry-card-modern animate-fade-in template-{{ entry.template|default:'default' }}">
+                        <div class="ecm-top">
+                            <div class="ecm-meta">
+                                <span class="ecm-date"><i class="bi bi-calendar3 me-1"></i>{{ entry.created_at|date:"M j, Y" }}</span>
+                                {% if entry.is_public %}<span class="badge badge-public ms-2">Public</span>{% endif %}
+                            </div>
+                        </div>
+                        <a href="{% url 'view_entry' entry.pk %}" class="entry-title font-{{ entry.font|default:'default' }}">
+                            {{ entry.title }}
+                        </a>
+                        <div class="ecm-actions">
+                            <a href="{% url 'edit_entry' entry.pk %}" class="ecm-btn ecm-btn-primary">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <a href="{% url 'share_entry' entry.pk %}" class="ecm-btn ecm-btn-success">
+                                <i class="bi bi-share"></i> Share
+                            </a>
+                            <a href="{% url 'export_pdf' entry.pk %}" class="ecm-btn ecm-btn-secondary">
+                                <i class="bi bi-file-pdf"></i> PDF
+                            </a>
+                            <a href="{% url 'delete_entry' entry.pk %}" class="ecm-btn ecm-btn-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-entries-card">
+                    <img src="{% static 'images/empty-diary.svg' %}" alt="Empty" style="width:140px; opacity:.7; margin-bottom:1.5rem;">
+                    <h4>Start Your Journey</h4>
+                    <p class="text-muted">You haven't written any entries yet.</p>
+                    <a href="{% url 'create_entry' %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-circle me-2"></i>Create First Entry
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+
+            <!-- Quick Actions -->
+            <div class="sidebar-widget mb-3">
+                <div class="sw-header">
+                    <i class="bi bi-lightning-charge-fill me-2"></i>Quick Actions
+                </div>
+                <div class="sw-body">
+                    <a href="{% url 'create_entry' %}" class="sw-action-btn primary">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>New Entry</span>
+                        <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                    <a href="{% url 'search_entries' %}" class="sw-action-btn secondary">
+                        <i class="bi bi-search"></i>
+                        <span>Search Entries</span>
+                        <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                </div>
+            </div>
+
+            {% if public_entries %}
+            <div class="sidebar-widget mb-3">
+                <div class="sw-header"><i class="bi bi-globe me-2"></i>Public Entries</div>
+                <div class="sw-body">
+                    {% for entry in public_entries %}
+                    <div class="sw-entry-item">
+                        <div class="sw-entry-info">
+                            <div class="sw-entry-title font-{{ entry.font|default:'default' }}">{{ entry.title }}</div>
+                            <div class="sw-entry-user"><i class="bi bi-person me-1"></i>{{ entry.user.username }}</div>
+                        </div>
+                        <div>
+                        {% if entry.user_access_requests %}
+                            {% with req=entry.user_access_requests.0 %}
+                                {% if req.status == 'approved' %}
+                                    <a href="{% url 'view_entry' entry.pk %}" class="btn btn-xs btn-success"><i class="bi bi-eye"></i></a>
+                                {% elif req.status == 'rejected' %}
+                                    <span class="badge bg-danger">Denied</span>
+                                {% elif req.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            {% if not entry.user.is_superuser %}
+                                <a href="{% url 'request_access' entry.pk %}" class="btn btn-xs btn-outline-primary"><i class="bi bi-key"></i></a>
+                            {% else %}
+                                <span class="badge bg-secondary" style="font-size:.65rem">Admin</span>
+                            {% endif %}
+                        {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if shared_entries %}
+            <div class="sidebar-widget">
+                <div class="sw-header"><i class="bi bi-share-fill me-2"></i>Shared With Me</div>
+                <div class="sw-body">
+                    {% for entry in shared_entries %}
+                    <div class="sw-entry-item">
+                        <div class="sw-entry-info">
+                            <div class="sw-entry-title font-{{ entry.font|default:'default' }}">{{ entry.title }}</div>
+                            <div class="sw-entry-user"><i class="bi bi-person me-1"></i>{{ entry.user.username }}</div>
+                        </div>
+                        <a href="{% url 'view_entry' entry.pk %}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% comment %}Add specific font styling for each entry{% endcomment %}
+{% if user_entries %}
+<style>
+    {% for entry in user_entries %}
+    .font-{{ entry.font|default:'default' }} {
+        {% if entry.font == 'default' %}
+        font-family: 'Poppins', sans-serif !important;
+        {% elif entry.font == 'playfair' %}
+        font-family: 'Playfair Display', serif !important;
+        {% elif entry.font == 'roboto-slab' %}
+        font-family: 'Roboto Slab', serif !important;
+        {% elif entry.font == 'merriweather' %}
+        font-family: 'Merriweather', serif !important;
+        {% elif entry.font == 'dancing' %}
+        font-family: 'Dancing Script', cursive !important;
+        {% elif entry.font == 'comic' %}
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        {% elif entry.font == 'impact' %}
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        {% elif entry.font == 'courier' %}
+        font-family: 'Courier New', monospace !important;
+        {% elif entry.font == 'pacifico' %}
+        font-family: 'Pacifico', cursive !important;
+        {% endif %}
+    }
+    
+    .font-{{ entry.font|default:'default' }} * {
+        font-family: inherit !important;
+    }
+    {% endfor %}
+    
+    {% for entry in public_entries %}
+    .font-{{ entry.font|default:'default' }} {
+        {% if entry.font == 'default' %}
+        font-family: 'Poppins', sans-serif !important;
+        {% elif entry.font == 'playfair' %}
+        font-family: 'Playfair Display', serif !important;
+        {% elif entry.font == 'roboto-slab' %}
+        font-family: 'Roboto Slab', serif !important;
+        {% elif entry.font == 'merriweather' %}
+        font-family: 'Merriweather', serif !important;
+        {% elif entry.font == 'dancing' %}
+        font-family: 'Dancing Script', cursive !important;
+        {% elif entry.font == 'comic' %}
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        {% elif entry.font == 'impact' %}
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        {% elif entry.font == 'courier' %}
+        font-family: 'Courier New', monospace !important;
+        {% elif entry.font == 'pacifico' %}
+        font-family: 'Pacifico', cursive !important;
+        {% endif %}
+    }
+    
+    .font-{{ entry.font|default:'default' }} * {
+        font-family: inherit !important;
+    }
+    {% endfor %}
+    
+    {% for entry in shared_entries %}
+    .font-{{ entry.font|default:'default' }} {
+        {% if entry.font == 'default' %}
+        font-family: 'Poppins', sans-serif !important;
+        {% elif entry.font == 'playfair' %}
+        font-family: 'Playfair Display', serif !important;
+        {% elif entry.font == 'roboto-slab' %}
+        font-family: 'Roboto Slab', serif !important;
+        {% elif entry.font == 'merriweather' %}
+        font-family: 'Merriweather', serif !important;
+        {% elif entry.font == 'dancing' %}
+        font-family: 'Dancing Script', cursive !important;
+        {% elif entry.font == 'comic' %}
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        {% elif entry.font == 'impact' %}
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        {% elif entry.font == 'courier' %}
+        font-family: 'Courier New', monospace !important;
+        {% elif entry.font == 'pacifico' %}
+        font-family: 'Pacifico', cursive !important;
+        {% endif %}
+    }
+    
+    .font-{{ entry.font|default:'default' }} * {
+        font-family: inherit !important;
+    }
+    {% endfor %}
+</style>
+{% endif %}
+
+<style>
+    /* Template styles - All have the same dimensions and padding, only colors and borders change */
+    .template-default, .template-minimalist, .template-vintage, .template-modern {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .template-default {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+    }
+    
+    .template-minimalist {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .template-vintage {
+        background-color: #f5e6d3;
+        border: 1px solid #d4c4b1;
+    }
+    
+    .template-modern {
+        background-color: #e3f2fd;
+        border: none;
+        background-image: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        box-shadow: 0 0.5rem 1rem rgba(0, 123, 255, 0.15);
+    }
+    
+    /* Font styles with more distinct differences */
+    .font-default {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 1rem;
+    }
+    
+    .font-playfair {
+        font-family: 'Playfair Display', serif !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-roboto-slab {
+        font-family: 'Roboto Slab', serif !important;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+    
+    .font-merriweather {
+        font-family: 'Merriweather', serif !important;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    
+    .font-dancing {
+        font-family: 'Dancing Script', cursive !important;
+        font-size: 1.2rem;
+    }
+    
+    .font-comic {
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-impact {
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+    }
+    
+    .font-courier {
+        font-family: 'Courier New', monospace !important;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+    }
+    
+    .font-pacifico {
+        font-family: 'Pacifico', cursive !important;
+        font-size: 1.15rem;
+    }
+    
+    /* Ensure font styles are properly applied to all elements with font classes */
+    .card-title.font-default, .card-title.font-playfair, .card-title.font-roboto-slab, 
+    .card-title.font-merriweather, .card-title.font-dancing, .card-title.font-comic,
+    .card-title.font-impact, .card-title.font-courier, .card-title.font-pacifico,
+    .card-text.font-default, .card-text.font-playfair, .card-text.font-roboto-slab, 
+    .card-text.font-merriweather, .card-text.font-dancing, .card-text.font-comic,
+    .card-text.font-impact, .card-text.font-courier, .card-text.font-pacifico,
+    h5.font-default, h5.font-playfair, h5.font-roboto-slab,
+    h5.font-merriweather, h5.font-dancing, h5.font-comic,
+    h5.font-impact, h5.font-courier, h5.font-pacifico,
+    h6.font-default, h6.font-playfair, h6.font-roboto-slab,
+    h6.font-merriweather, h6.font-dancing, h6.font-comic,
+    h6.font-impact, h6.font-courier, h6.font-pacifico {
+        font-family: inherit !important;
+    }
+    
+    /* Modern template specific styles */
+    .template-modern .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-modern::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        background: linear-gradient(45deg, #2196f3, #3f51b5);
+        z-index: -1;
+        border-radius: 15px;
+        opacity: 0.3;
+        filter: blur(8px);
+    }
+
+    /* Minimalist template specific styles */
+    .template-minimalist .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-minimalist::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background-color: #6c757d;
+        opacity: 0.3;
+    }
+    
+    .template-minimalist::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40%;
+        height: 5px;
+        background-color: #6c757d;
+        opacity: 0.2;
+    }
+    
+    /* Animation */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style> 

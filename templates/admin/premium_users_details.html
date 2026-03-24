@@ -1,0 +1,70 @@
+{% extends "admin/custom_admin_base.html" %}
+{% load i18n static %}
+
+{% block title %}Premium Users Details - {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block stats %}
+<div class="stat-card">
+  <h3>Total Premium Users</h3>
+  <div class="stat-value">{{ total_premium_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Active Premium Users</h3>
+  <div class="stat-value">{{ active_premium_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Expired Premium Users</h3>
+  <div class="stat-value">{{ expired_premium_users }}</div>
+</div>
+{% endblock %}
+
+{% block data_content %}
+<h2>Premium Users List</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Email</th>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Status</th>
+      <th>Premium Expiry</th>
+      <th>Entries</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in premium_users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.first_name }}</td>
+      <td>{{ user.last_name }}</td>
+      <td>
+        {% if user.is_active %}
+          <span style="color: green;">Active</span>
+        {% else %}
+          <span style="color: red;">Inactive</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if user.userprofile.premium_expiry %}
+          {% if user.userprofile.premium_expiry < now %}
+            <span style="color: red;">Expired ({{ user.userprofile.premium_expiry|date:"M d, Y" }})</span>
+          {% else %}
+            <span style="color: green;">Active ({{ user.userprofile.premium_expiry|date:"M d, Y" }})</span>
+          {% endif %}
+        {% else %}
+          <span style="color: gray;">No expiry date</span>
+        {% endif %}
+      </td>
+      <td>{{ user.diaryentry_set.count }}</td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:auth_user_change' user.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:diary_userprofile_change' user.userprofile.id %}" class="action-button view-button">Profile</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

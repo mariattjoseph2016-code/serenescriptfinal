@@ -1,0 +1,68 @@
+{% extends "admin/custom_admin_base.html" %}
+{% load i18n static %}
+
+{% block title %}Active Shares - {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block stats %}
+<div class="stat-card">
+  <h3>Total Shares</h3>
+  <div class="stat-value">{{ total_shares }}</div>
+</div>
+<div class="stat-card">
+  <h3>Active Shares</h3>
+  <div class="stat-value">{{ active_shares_count }}</div>
+</div>
+<div class="stat-card">
+  <h3>Expired Shares</h3>
+  <div class="stat-value">{{ expired_shares }}</div>
+</div>
+{% endblock %}
+
+{% block data_content %}
+<h2>Shares List</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Entry Title</th>
+      <th>Entry Owner</th>
+      <th>Shared With</th>
+      <th>Shared At</th>
+      <th>Expires At</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for share in active_shares %}
+    <tr>
+      <td>{{ share.diary_entry.title }}</td>
+      <td>{{ share.diary_entry.user.username }}</td>
+      <td>{{ share.shared_with.username }}</td>
+      <td>{{ share.shared_at|date:"M d, Y" }}</td>
+      <td>
+        {% if share.expires_at %}
+          {{ share.expires_at|date:"M d, Y" }}
+        {% else %}
+          Never
+        {% endif %}
+      </td>
+      <td>
+        {% if share.expires_at %}
+          {% if share.expires_at < now %}
+            <span style="color: red;">Expired</span>
+          {% else %}
+            <span style="color: green;">Active</span>
+          {% endif %}
+        {% else %}
+          <span style="color: green;">Active</span>
+        {% endif %}
+      </td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:diary_sharedentry_change' share.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:diary_sharedentry_delete' share.id %}" class="action-button delete-button">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

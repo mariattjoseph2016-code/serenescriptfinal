@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}My Reminders - Serene Script{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-bell-fill me-2 text-warning"></i>Reminders
+                {% if pending_count %}
+                    <span class="badge bg-danger rounded-pill ms-2 fs-6">{{ pending_count }}</span>
+                {% endif %}
+            </h2>
+            <p class="text-muted mb-0 small">Stay on top of your tasks and notes.</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addReminderModal">
+            <i class="bi bi-plus-circle me-1"></i> New Reminder
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <!-- Pending -->
+        <div class="col-lg-7">
+            <h5 class="fw-semibold mb-3 text-uppercase tracking-wider" style="font-size:.8rem;letter-spacing:.08em;color:#6c757d;">
+                Pending
+            </h5>
+            {% for reminder in reminders %}
+                {% if not reminder.is_done %}
+                <div class="card shadow-sm mb-3 animate-fade-in reminder-card priority-{{ reminder.priority }}">
+                    <div class="card-body d-flex align-items-start gap-3">
+                        <!-- Done toggle -->
+                        <form method="post" action="{% url 'toggle_reminder' reminder.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm reminder-check-btn rounded-circle" title="Mark as done">
+                                <i class="bi bi-circle fs-5"></i>
+                            </button>
+                        </form>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <h6 class="mb-0 fw-semibold">{{ reminder.title }}</h6>
+                                <span class="badge rounded-pill
+                                    {% if reminder.priority == 'high' %}bg-danger
+                                    {% elif reminder.priority == 'medium' %}bg-warning text-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ reminder.get_priority_display }}
+                                </span>
+                            </div>
+                            {% if reminder.note %}
+                                <p class="text-muted small mb-1">{{ reminder.note }}</p>
+                            {% endif %}
+                            {% if reminder.due_date %}
+                                <span class="small {% if reminder.due_date < now %}text-danger{% else %}text-muted{% endif %}">
+                                    <i class="bi bi-clock me-1"></i>Due: {{ reminder.due_date|date:"M j, Y, g:i a" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <!-- Delete -->
+                        <form method="post" action="{% url 'delete_reminder' reminder.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete"
+                                onclick="return confirm('Delete this reminder?')">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+            {% endfor %}
+
+            {% if not reminders or reminders|length == 0 %}
+            {% endif %}
+
+            {% with pending=reminders|length %}
+                {% if pending == 0 %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-check2-circle display-4 mb-3 d-block text-success"></i>
+                        <p>No pending reminders. You're all caught up!</p>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Completed -->
+        <div class="col-lg-5">
+            <h5 class="fw-semibold mb-3 text-uppercase tracking-wider" style="font-size:.8rem;letter-spacing:.08em;color:#6c757d;">
+                Completed
+            </h5>
+            {% for reminder in reminders %}
+                {% if reminder.is_done %}
+                <div class="card shadow-sm mb-2 opacity-75 reminder-card-done">
+                    <div class="card-body py-2 d-flex align-items-center gap-3">
+                        <form method="post" action="{% url 'toggle_reminder' reminder.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm text-success p-0" title="Undo">
+                                <i class="bi bi-check-circle-fill fs-5"></i>
+                            </button>
+                        </form>
+                        <span class="flex-grow-1 text-decoration-line-through text-muted small">{{ reminder.title }}</span>
+                        <form method="post" action="{% url 'delete_reminder' reminder.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm text-danger p-0" title="Delete">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Reminder Modal -->
+<div class="modal fade" id="addReminderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill me-2 text-warning"></i>New Reminder</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <form method="post" action="{% url 'create_reminder' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Note</label>
+                        {{ form.note }}
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-7">
+                            <label class="form-label fw-medium">Due Date</label>
+                            {{ form.due_date }}
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label fw-medium">Priority</label>
+                            {{ form.priority }}
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary rounded-pill">
+                            <i class="bi bi-plus-circle me-1"></i>Add Reminder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.reminder-card { border-left: 4px solid transparent; }
+.reminder-card.priority-high   { border-left-color: #ef4444; }
+.reminder-card.priority-medium { border-left-color: #f59e0b; }
+.reminder-card.priority-low    { border-left-color: #6b7280; }
+
+.reminder-check-btn {
+    border: 2px solid #d1d5db;
+    color: #9ca3af;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    background: transparent;
+}
+.reminder-check-btn:hover {
+    border-color: #10b981;
+    color: #10b981;
+    background: rgba(16,185,129,.08);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Templates Details - Serene Script{% endblock %}
+
+{% block content %}
+<style>
+    /* Sidebar menu item styles */
+    .sidebar .nav-link {
+        color: #000000 !important; /* Black color for all nav links */
+        font-weight: 500;
+    }
+    
+    .sidebar .nav-link:hover {
+        color: #333333 !important; /* Slightly lighter black on hover */
+    }
+    
+    .sidebar .nav-link.active {
+        color: #000000 !important; /* Keep active items black */
+        background-color: rgba(0, 0, 0, 0.1); /* Light background for active items */
+    }
+    
+    /* Sidebar heading styles */
+    .sidebar-heading {
+        color: #000000 !important; /* Black color for headings */
+        font-weight: 600;
+    }
+    
+    /* Ensure icons are also visible */
+    .sidebar .nav-link i {
+        color: #000000 !important;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Management</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="bi bi-speedometer2 me-2"></i>Overview
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_users_details' %}">
+                            <i class="bi bi-people me-2"></i>Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_entries_details' %}">
+                            <i class="bi bi-journal-text me-2"></i>Entries
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_access_requests' %}">
+                            <i class="bi bi-key me-2"></i>Access Requests
+                        </a>
+                    </li>
+                </ul>
+
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Reports</span>
+                </h6>
+                <ul class="nav flex-column mb-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#exportModal">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Data
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Templates Details</h1>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Templates</h5>
+                            <p class="card-text display-6">{{ total_templates }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Premium Templates</h5>
+                            <p class="card-text display-6">{{ premium_templates }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-dark h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Free Templates</h5>
+                            <p class="card-text display-6">{{ free_templates }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Template List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for template in templates %}
+                                <tr>
+                                    <td>{{ template.name }}</td>
+                                    <td>{{ template.description }}</td>
+                                    <td>
+                                        {% if template.is_premium %}
+                                            <span class="badge bg-warning text-dark">Premium</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Free</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'admin:diary_template_change' template.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                            <a href="{% url 'admin:diary_template_delete' template.id %}" class="btn btn-sm btn-danger">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Entry - {{ entry.title }} - Serene Script{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card animate-fade-in">
+                <div class="card-body text-center">
+                    <div class="feature-icon text-danger mb-4">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    
+                    <h2 class="mb-4">Delete Entry</h2>
+                    
+                    <p class="lead mb-4">
+                        Are you sure you want to delete "{{ entry.title }}"?<br>
+                        This action cannot be undone.
+                    </p>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>Delete Entry
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

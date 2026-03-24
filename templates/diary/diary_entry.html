@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}{% if entry %}Edit Entry{% else %}New Entry{% endif %} - Serene Script{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card animate-fade-in template-{{ form.template.value|default:'default' }}">
+                <div class="card-body">
+                    <h2 class="mb-4 text-center">
+                        {% if entry %}
+                            <i class="bi bi-pencil-square me-2"></i>
+                        {% else %}
+                            <i class="bi bi-plus-circle me-2"></i>
+                        {% endif %}
+                        {% if entry %}Edit{% else %}Create{% endif %} Diary Entry
+                    </h2>
+
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show animate-fade-in" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% if entry %}{% url 'edit_entry' entry.id %}{% else %}{% url 'create_entry' %}{% endif %}" class="animate-fade-in" style="animation-delay: 0.2s">
+                        {% csrf_token %}
+                        
+                        {# Title field #}
+                        <div class="mb-4">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                <i class="bi bi-pencil-square me-2"></i>Title
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.title.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {# Template Selection #}
+                        <div class="mb-4">
+                            <label for="{{ form.template.id_for_label }}" class="form-label">
+                                <i class="bi bi-layout-text-window me-2"></i>Template Style
+                                {% if is_premium %}
+                                <span class="badge bg-warning text-dark ms-2">Premium</span>
+                                {% endif %}
+                            </label>
+                            <select name="{{ form.template.name }}" id="{{ form.template.id_for_label }}" class="form-select">
+                                {% for value, label in form.template.field.choices %}
+                                    <option value="{{ value }}" {% if form.template.value == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if not is_premium %}
+                                <div class="alert alert-warning mt-2">
+                                    <i class="bi bi-star me-2"></i>
+                                    <strong>Premium Feature:</strong> 
+                                    <a href="{% url 'upgrade_to_premium' %}" class="alert-link">Upgrade to Premium</a> 
+                                    to access beautiful templates!
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# Font Selection #}
+                        <div class="mb-4">
+                            <label for="{{ form.font.id_for_label }}" class="form-label">
+                                <i class="bi bi-type me-2"></i>Font Style
+                                {% if is_premium %}
+                                <span class="badge bg-warning text-dark ms-2">Premium</span>
+                                {% endif %}
+                            </label>
+                            <select name="{{ form.font.name }}" id="{{ form.font.id_for_label }}" class="form-select">
+                                {% for value, label in form.font.field.choices %}
+                                    <option value="{{ value }}" class="font-preview-{{ value }}" {% if form.font.value == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if not is_premium %}
+                                <div class="alert alert-warning mt-2">
+                                    <i class="bi bi-star me-2"></i>
+                                    <strong>Premium Feature:</strong> 
+                                    <a href="{% url 'upgrade_to_premium' %}" class="alert-link">Upgrade to Premium</a> 
+                                    to access elegant fonts!
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# Content field with selected font preview #}
+                        <div class="mb-4">
+                            <label for="{{ form.content.id_for_label }}" class="form-label">
+                                <i class="bi bi-journal-text me-2"></i>Content
+                            </label>
+                            <div class="content-preview font-{{ form.font.value|default:'default' }}">
+                                {{ form.content }}
+                            </div>
+                            {% if form.content.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.content.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {# Privacy Setting #}
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.is_public }}
+                                <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                    <i class="bi bi-globe me-2"></i>Make this entry public
+                                </label>
+                            </div>
+                            {% if form.is_public.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.is_public.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                {% if entry %}
+                                    <i class="bi bi-pencil-square me-2"></i>
+                                {% else %}
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                {% endif %}
+                                {% if entry %}Update{% else %}Create{% endif %} Entry
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg px-4 ms-2">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    {% if not entry %}
+                        <div class="mt-4 alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Tip:</strong> You can make your entry public to allow other users to request access to it.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Template styles - All have the same dimensions and padding, only colors and borders change */
+    .template-default, .template-minimalist, .template-vintage, .template-modern, .template-dark_mode {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .template-default {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+    }
+    
+    .template-minimalist {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .template-vintage {
+        background-color: #f5e6d3;
+        border: 1px solid #d4c4b1;
+    }
+    
+    .template-modern {
+        background-color: #e3f2fd;
+        border: none;
+        background-image: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        box-shadow: 0 0.5rem 1rem rgba(0, 123, 255, 0.15);
+    }
+    
+    /* Font styles with more distinct differences */
+    .font-default {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 1rem;
+    }
+    
+    .font-playfair {
+        font-family: 'Playfair Display', serif !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-roboto-slab {
+        font-family: 'Roboto Slab', serif !important;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+    
+    .font-merriweather {
+        font-family: 'Merriweather', serif !important;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    
+    .font-dancing {
+        font-family: 'Dancing Script', cursive !important;
+        font-size: 1.2rem;
+    }
+    
+    .font-comic {
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-impact {
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+    }
+    
+    .font-courier {
+        font-family: 'Courier New', monospace !important;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+    }
+    
+    .font-pacifico {
+        font-family: 'Pacifico', cursive !important;
+        font-size: 1.15rem;
+    }
+    
+    /* Ensure font styles are properly applied to all elements with font classes */
+    .card-title.font-default, .card-title.font-playfair, .card-title.font-roboto-slab, 
+    .card-title.font-merriweather, .card-title.font-dancing, .card-title.font-comic,
+    .card-title.font-impact, .card-title.font-courier, .card-title.font-pacifico,
+    .card-text.font-default, .card-text.font-playfair, .card-text.font-roboto-slab, 
+    .card-text.font-merriweather, .card-text.font-dancing, .card-text.font-comic,
+    .card-text.font-impact, .card-text.font-courier, .card-text.font-pacifico,
+    h5.font-default, h5.font-playfair, h5.font-roboto-slab,
+    h5.font-merriweather, h5.font-dancing, h5.font-comic,
+    h5.font-impact, h5.font-courier, h5.font-pacifico,
+    h6.font-default, h6.font-playfair, h6.font-roboto-slab,
+    h6.font-merriweather, h6.font-dancing, h6.font-comic,
+    h6.font-impact, h6.font-courier, h6.font-pacifico {
+        font-family: inherit !important;
+    }
+    
+    /* Apply font styles to content preview */
+    .content-preview {
+        width: 100%;
+    }
+    
+    .content-preview textarea {
+        font-family: inherit !important;
+        font-size: inherit !important;
+    }
+    
+    /* Font preview styles for dropdown */
+    .font-preview-default {
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    .font-preview-playfair {
+        font-family: 'Playfair Display', serif;
+    }
+    
+    .font-preview-roboto-slab {
+        font-family: 'Roboto Slab', serif;
+    }
+    
+    .font-preview-merriweather {
+        font-family: 'Merriweather', serif;
+    }
+    
+    .font-preview-dancing {
+        font-family: 'Dancing Script', cursive;
+    }
+    
+    .font-preview-comic {
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+    }
+    
+    .font-preview-impact {
+        font-family: 'Impact', 'Charcoal', sans-serif;
+    }
+    
+    .font-preview-courier {
+        font-family: 'Courier New', monospace;
+    }
+    
+    .font-preview-pacifico {
+        font-family: 'Pacifico', cursive;
+    }
+    
+    /* Modern template specific styles */
+    .template-modern .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-modern::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        background: linear-gradient(45deg, #2196f3, #3f51b5);
+        z-index: -1;
+        border-radius: 15px;
+        opacity: 0.3;
+        filter: blur(8px);
+    }
+
+    /* Minimalist template specific styles */
+    .template-minimalist .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-minimalist::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background-color: #6c757d;
+        opacity: 0.3;
+    }
+    
+    .template-minimalist::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40%;
+        height: 5px;
+        background-color: #6c757d;
+        opacity: 0.2;
+    }
+    
+    /* Dark mode template specific styles */
+    .template-dark_mode {
+        background: #1a1a1a !important;
+        background-image: none !important;
+        color: #f8f9fa !important;
+        border: 1px solid #333 !important;
+    }
+    
+    .template-dark_mode h2, 
+    .template-dark_mode label, 
+    .template-dark_mode .text-muted, 
+    .template-dark_mode .card-title {
+        color: #f8f9fa !important;
+    }
+    
+    .template-dark_mode .form-control,
+    .template-dark_mode .form-select,
+    .template-dark_mode textarea {
+        background-color: #2a2a2a;
+        color: #f8f9fa;
+        border-color: #444;
+    }
+    
+    /* Animation */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get font select and content preview elements
+        const fontSelect = document.getElementById('{{ form.font.id_for_label }}');
+        const contentPreview = document.querySelector('.content-preview');
+        
+        // Update font class when selection changes
+        fontSelect.addEventListener('change', function() {
+            // Remove all font classes
+            contentPreview.className = contentPreview.className.replace(/font-[a-zA-Z0-9_-]+/g, '');
+            // Add selected font class
+            contentPreview.classList.add('font-' + this.value);
+        });
+        
+        // Get template select and card elements
+        const templateSelect = document.getElementById('{{ form.template.id_for_label }}');
+        const templateCard = document.querySelector('.card');
+        
+        // Update template class when selection changes
+        templateSelect.addEventListener('change', function() {
+            // Remove all template classes
+            templateCard.className = templateCard.className.replace(/template-[a-zA-Z0-9_-]+/g, '');
+            // Add selected template class
+            templateCard.classList.add('template-' + this.value);
+        });
+    });
+</script>
+
+{% if is_premium %}
+<div id="premium-popup" class="premium-popup">
+    <div class="premium-popup-content">
+        <i class="bi bi-badge-hd me-2"></i>
+        <strong>Premium Membership:</strong> Enjoy all premium templates and fonts!
+    </div>
+</div>
+
+<style>
+    .premium-popup {
+        position: fixed;
+        top: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #28a745;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        z-index: 1050;
+        animation: fadeInOut 8s ease-in-out forwards;
+    }
+    
+    .premium-popup-content {
+        display: flex;
+        align-items: center;
+    }
+    
+    @keyframes fadeInOut {
+        0% { opacity: 0; transform: translate(-50%, -20px); }
+        10% { opacity: 1; transform: translate(-50%, 0); }
+        80% { opacity: 1; transform: translate(-50%, 0); }
+        100% { opacity: 0; transform: translate(-50%, -20px); }
+    }
+</style>
+
+<script>
+    // Hide premium popup after 8 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const premiumPopup = document.getElementById('premium-popup');
+        if (premiumPopup) {
+            setTimeout(function() {
+                premiumPopup.remove();
+            }, 8000);
+        }
+    });
+</script>
+{% endif %}
+{% endblock %} 

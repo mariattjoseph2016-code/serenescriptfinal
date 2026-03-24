@@ -1,0 +1,47 @@
+/* Override admin sidebar text color */
+#nav-sidebar .module th,
+#nav-sidebar .module caption,
+#nav-sidebar .module td,
+#nav-sidebar a:link,
+#nav-sidebar a:visited,
+#nav-sidebar .app-* .section,
+#nav-sidebar .app-* a,
+#nav-sidebar .app-* th,
+#nav-sidebar .app-* td,
+#nav-sidebar .app-* caption {
+    color: #000 !important;
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+    color: #000 !important;
+    font-weight: bold;
+}
+
+#nav-filter {
+    color: #000 !important;
+}
+
+/* Override dark mode styles for sidebar */
+html[data-theme="dark"] #nav-sidebar .module th,
+html[data-theme="dark"] #nav-sidebar .module caption,
+html[data-theme="dark"] #nav-sidebar .module td,
+html[data-theme="dark"] #nav-sidebar a:link,
+html[data-theme="dark"] #nav-sidebar a:visited,
+html[data-theme="dark"] #nav-sidebar .app-* .section,
+html[data-theme="dark"] #nav-sidebar .app-* a,
+html[data-theme="dark"] #nav-sidebar .app-* th,
+html[data-theme="dark"] #nav-sidebar .app-* td,
+html[data-theme="dark"] #nav-sidebar .app-* caption {
+    color: #000 !important;
+}
+
+html[data-theme="dark"] #nav-sidebar .current-app .section:link,
+html[data-theme="dark"] #nav-sidebar .current-app .section:visited {
+    color: #000 !important;
+    font-weight: bold;
+}
+
+html[data-theme="dark"] #nav-filter {
+    color: #000 !important;
+} 

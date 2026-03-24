@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - Serene Script{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center p-5">
+                <i class="bi bi-person-circle display-1 text-primary mb-3"></i>
+                <h2 class="card-title">{{ user.username }}</h2>
+                <p class="text-muted">{{ user.email }}</p>
+                
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <span class="badge bg-primary fs-6 p-2 rounded-pill">
+                        <i class="bi bi-journal-text me-1"></i> {{ user_entries_count }} Entries
+                    </span>
+                    {% if is_premium %}
+                        <span class="badge bg-warning text-dark fs-6 p-2 rounded-pill">
+                            <i class="bi bi-star-fill me-1"></i> Premium Member
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6 p-2 rounded-pill">
+                            <i class="bi bi-person me-1"></i> Standard Access
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'edit_profile' %}" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-palette me-2 text-primary"></i>My Templates</h5>
+                        <span class="badge bg-primary rounded-pill">{{ available_templates|length }}</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for template in available_templates %}
+                                <li class="list-group-item bg-transparent d-flex align-items-center">
+                                    <i class="bi bi-card-heading me-3 text-secondary"></i> {{ template|title }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-type me-2 text-primary"></i>My Fonts</h5>
+                        <span class="badge bg-primary rounded-pill">{{ available_fonts|length }}</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for font in available_fonts %}
+                                <li class="list-group-item bg-transparent d-flex align-items-center">
+                                    <i class="bi bi-textarea-t me-3 text-secondary"></i> {{ font|title }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not is_premium %}
+        <div class="card border-warning shadow-sm mb-4">
+            <div class="card-body p-4 text-center">
+                <h4 class="text-warning mb-3"><i class="bi bi-star-fill me-2"></i>Upgrade to Premium</h4>
+                <p class="text-muted mb-4">Unlock all beautiful custom templates, premium fonts, unlimited entries, and advanced sharing controls.</p>
+                <a href="{% url 'upgrade_to_premium' %}" class="btn btn-warning btn-lg px-5 rounded-pill">
+                    <strong>Upgrade Now</strong>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

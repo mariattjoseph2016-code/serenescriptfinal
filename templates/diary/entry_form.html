@@ -1,0 +1,454 @@
+Q{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}{{ action }} Entry - Serene Script{% endblock %}
+
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card animate-fade-in template-{{ form.template.value|default:'default' }}">
+                <div class="card-body">
+                    <h2 class="mb-4 text-center">
+                        {% if action == 'Create' %}
+                            <i class="bi bi-plus-circle me-2"></i>
+                        {% else %}
+                            <i class="bi bi-pencil-square me-2"></i>
+                        {% endif %}
+                        {{ action }} Diary Entry
+                    </h2>
+
+                    <form method="post" class="animate-fade-in" style="animation-delay: 0.2s">
+                        {% csrf_token %}
+                        
+                        {# Title field #}
+                        <div class="mb-4">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+                        
+                        {# Template Selection #}
+                        <div class="mb-4">
+                            <label for="{{ form.template.id_for_label }}" class="form-label">
+                                <i class="bi bi-layout-text-window me-2"></i>Template Style
+                            </label>
+                            {{ form.template }}
+                            <div class="mt-2 small text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                <span class="template-description">
+                                    Choose a template that matches your mood and style.
+                                </span>
+                            </div>
+                            {% if not user.userprofile.is_premium %}
+                                <div class="alert alert-info mt-2">
+                                    <i class="bi bi-star me-2"></i>
+                                    <strong>Premium Feature:</strong> 
+                                    <a href="{% url 'upgrade_to_premium' %}" class="alert-link">Upgrade to Premium</a> 
+                                    to access beautiful templates!
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# Font Selection #}
+                        <div class="mb-4">
+                            <label for="{{ form.font.id_for_label }}" class="form-label">
+                                <i class="bi bi-type me-2"></i>Font Style
+                            </label>
+                            {{ form.font }}
+                            <div class="mt-2 small text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                <span class="font-description">
+                                    Select a font that enhances your writing style.
+                                </span>
+                            </div>
+                            {% if not user.userprofile.is_premium %}
+                                <div class="alert alert-info mt-2">
+                                    <i class="bi bi-star me-2"></i>
+                                    <strong>Premium Feature:</strong> 
+                                    <a href="{% url 'upgrade_to_premium' %}" class="alert-link">Upgrade to Premium</a> 
+                                    to access elegant fonts!
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# Content field with selected font preview #}
+                        <div class="mb-4">
+                            <label for="{{ form.content.id_for_label }}" class="form-label">
+                                <i class="bi bi-pencil-square me-2"></i>Content
+                            </label>
+                            <div class="content-preview font-{{ form.font.value|default:'default' }}">
+                                {{ form.content }}
+                            </div>
+                        </div>
+
+                        {# Privacy Setting #}
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.is_public }}
+                                <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                    <i class="bi bi-globe me-2"></i>Make this entry public
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                {% if action == 'Create' %}
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                {% else %}
+                                    <i class="bi bi-pencil-square me-2"></i>
+                                {% endif %}
+                                {{ action }} Entry
+                            </button>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg px-4 ms-2">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    {% if action == 'Create' %}
+                        <div class="mt-4 alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Tip:</strong> You can make your entry public to allow other users to request access to it.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Template styles - All have the same dimensions and padding, only colors and borders change */
+    .template-default, .template-minimalist, .template-vintage, .template-modern, .template-dark_mode {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .template-default {
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+    }
+    
+    .template-minimalist {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .template-vintage {
+        background-color: #f5e6d3;
+        border: 1px solid #d4c4b1;
+    }
+    
+    .template-modern {
+        background-color: #e3f2fd;
+        border: none;
+        background-image: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        box-shadow: 0 0.5rem 1rem rgba(0, 123, 255, 0.15);
+    }
+    
+    /* Font styles with more distinct differences */
+    .font-default {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 1rem;
+    }
+    
+    .font-playfair {
+        font-family: 'Playfair Display', serif !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-roboto-slab {
+        font-family: 'Roboto Slab', serif !important;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+    
+    .font-merriweather {
+        font-family: 'Merriweather', serif !important;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+    
+    .font-dancing {
+        font-family: 'Dancing Script', cursive !important;
+        font-size: 1.2rem;
+    }
+    
+    .font-comic {
+        font-family: 'Comic Sans MS', 'Comic Neue', cursive !important;
+        font-size: 1.05rem;
+    }
+    
+    .font-impact {
+        font-family: 'Impact', 'Charcoal', sans-serif !important;
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+    }
+    
+    .font-courier {
+        font-family: 'Courier New', monospace !important;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+    }
+    
+    .font-pacifico {
+        font-family: 'Pacifico', cursive !important;
+        font-size: 1.15rem;
+    }
+    
+    /* Ensure font styles are properly applied to all elements with font classes */
+    .card-title.font-default, .card-title.font-playfair, .card-title.font-roboto-slab, 
+    .card-title.font-merriweather, .card-title.font-dancing, .card-title.font-comic,
+    .card-title.font-impact, .card-title.font-courier, .card-title.font-pacifico,
+    .card-text.font-default, .card-text.font-playfair, .card-text.font-roboto-slab, 
+    .card-text.font-merriweather, .card-text.font-dancing, .card-text.font-comic,
+    .card-text.font-impact, .card-text.font-courier, .card-text.font-pacifico,
+    h5.font-default, h5.font-playfair, h5.font-roboto-slab,
+    h5.font-merriweather, h5.font-dancing, h5.font-comic,
+    h5.font-impact, h5.font-courier, h5.font-pacifico,
+    h6.font-default, h6.font-playfair, h6.font-roboto-slab,
+    h6.font-merriweather, h6.font-dancing, h6.font-comic,
+    h6.font-impact, h6.font-courier, h6.font-pacifico {
+        font-family: inherit !important;
+    }
+    
+    /* Apply font styles to content preview */
+    .content-preview {
+        width: 100%;
+    }
+    
+    .content-preview textarea {
+        font-family: inherit !important;
+        font-size: inherit !important;
+    }
+    
+    /* Modern template specific styles */
+    .template-modern .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-modern::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        background: linear-gradient(45deg, #2196f3, #3f51b5);
+        z-index: -1;
+        border-radius: 15px;
+        opacity: 0.3;
+        filter: blur(8px);
+    }
+
+    /* Minimalist template specific styles */
+    .template-minimalist .card-body {
+        border-radius: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .template-minimalist::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background-color: #6c757d;
+        opacity: 0.3;
+    }
+    
+    .template-minimalist::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40%;
+        height: 5px;
+        background-color: #6c757d;
+        opacity: 0.2;
+    }
+    
+    /* Dark mode template specific styles */
+    .template-dark_mode {
+        background: #1a1a1a !important;
+        background-image: none !important;
+        color: #f8f9fa !important;
+        border: 1px solid #333 !important;
+    }
+    
+    .template-dark_mode h2, 
+    .template-dark_mode label, 
+    .template-dark_mode .text-muted, 
+    .template-dark_mode .card-title {
+        color: #f8f9fa !important;
+    }
+    
+    .template-dark_mode .form-control,
+    .template-dark_mode .form-select,
+    .template-dark_mode textarea {
+        background-color: #2a2a2a;
+        color: #f8f9fa;
+        border-color: #444;
+    }
+    
+    /* Animation */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fontSelect = document.getElementById('{{ form.font.id_for_label }}');
+    const contentWrapper = document.querySelector('.content-preview');
+    const templateSelect = document.getElementById('{{ form.template.id_for_label }}');
+    const card = document.querySelector('.card');
+    const templateDescription = document.querySelector('.template-description');
+    const fontDescription = document.querySelector('.font-description');
+    const form = document.querySelector('form');
+
+    // Disable premium options indicating the need to upgrade
+    const selects = [fontSelect, templateSelect];
+    selects.forEach(select => {
+        if (select) {
+            Array.from(select.options).forEach(option => {
+                if (option.text.includes('-(Upgrade to Premium Plan)')) {
+                    option.disabled = true;
+                    // Keep the class for potential styling (e.g., color: gray)
+                    option.classList.add('text-muted');
+                }
+            });
+        }
+    });
+
+    // Template descriptions and premium status
+    const templateData = {
+        'default': { description: 'Clean and professional layout with subtle gradients.', isPremium: false },
+        'minimalist': { description: 'Elegant and spacious design with focus on content.', isPremium: false },
+        'vintage': { description: 'Classic look with decorative borders and aged paper texture.', isPremium: true },
+        'modern': { description: 'Contemporary design with 3D effects and smooth transitions.', isPremium: true },
+        'dark_mode': { description: 'Sleek dark mode template.', isPremium: true }
+    };
+
+    // Font descriptions and premium status
+    const fontData = {
+        'default': { description: 'Clean and readable Poppins font.', isPremium: false },
+        'playfair': { description: 'Elegant serif font with classical proportions.', isPremium: false },
+        'roboto-slab': { description: 'Modern slab serif with excellent readability.', isPremium: true },
+        'merriweather': { description: 'Sophisticated serif font with perfect rhythm.', isPremium: true },
+        'dancing': { description: 'Beautiful handwritten style with flowing curves.', isPremium: true }
+    };
+
+    // Update font preview when font is changed
+    fontSelect.addEventListener('change', function() {
+        const selectedFont = this.value;
+        // Remove all font classes
+        contentWrapper.className = contentWrapper.className.replace(/font-[a-zA-Z0-9_-]+/g, '');
+        // Add selected font class
+        contentWrapper.classList.add('content-preview', 'font-' + selectedFont);
+        fontDescription.textContent = fontData[selectedFont].description || fontData['default'].description;
+        
+        if (!{{ user.userprofile.is_premium|lower }} && fontData[selectedFont].isPremium) {
+            handlePremiumSelection('font', selectedFont);
+        }
+    });
+
+    // Update template preview when template is changed
+    templateSelect.addEventListener('change', function() {
+        const selectedTemplate = this.value;
+        // Remove all template classes
+        card.className = card.className.replace(/template-[a-zA-Z0-9_-]+/g, '');
+        // Add selected template class
+        card.classList.add('card', 'animate-fade-in', 'template-' + selectedTemplate);
+        templateDescription.textContent = templateData[selectedTemplate].description || templateData['default'].description;
+        
+        if (!{{ user.userprofile.is_premium|lower }} && templateData[selectedTemplate].isPremium) {
+            handlePremiumSelection('template', selectedTemplate);
+        }
+    });
+
+    // Handle premium feature selection
+    function handlePremiumSelection(type, value) {
+        const options = {
+            "key": "{{ razorpay_merchant_key }}",
+            "amount": "{{ premium_item_price }}", // Amount in paise
+            "currency": "INR",
+            "name": "Serene Script",
+            "description": `Premium ${type} Purchase`,
+            "image": "{% static 'images/logo.png' %}",
+            "handler": function (response) {
+                // Add payment details to form
+                const paymentInput = document.createElement('input');
+                paymentInput.type = 'hidden';
+                paymentInput.name = 'razorpay_payment_id';
+                paymentInput.value = response.razorpay_payment_id;
+                form.appendChild(paymentInput);
+                
+                const orderInput = document.createElement('input');
+                orderInput.type = 'hidden';
+                orderInput.name = 'razorpay_order_id';
+                orderInput.value = response.razorpay_order_id;
+                form.appendChild(orderInput);
+                
+                const signatureInput = document.createElement('input');
+                signatureInput.type = 'hidden';
+                signatureInput.name = 'razorpay_signature';
+                signatureInput.value = response.razorpay_signature;
+                form.appendChild(signatureInput);
+                
+                // Add premium item details
+                const itemTypeInput = document.createElement('input');
+                itemTypeInput.type = 'hidden';
+                itemTypeInput.name = 'premium_item_type';
+                itemTypeInput.value = type;
+                form.appendChild(itemTypeInput);
+                
+                const itemValueInput = document.createElement('input');
+                itemValueInput.type = 'hidden';
+                itemValueInput.name = 'premium_item_value';
+                itemValueInput.value = value;
+                form.appendChild(itemValueInput);
+                
+                // Submit the form
+                form.submit();
+            },
+            "prefill": {
+                "name": "{{ user.get_full_name }}",
+                "email": "{{ user.email }}"
+            },
+            "theme": {
+                "color": "#3399cc"
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+
+    // Set initial descriptions
+    templateDescription.textContent = templateData[templateSelect.value].description || templateData['default'].description;
+    fontDescription.textContent = fontData[fontSelect.value].description || fontData['default'].description;
+});
+</script>
+{% endblock %}
+{% endblock %} 

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - Serene Script{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2 class="mb-4">Search Results</h2>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" name="q" class="form-control" placeholder="Search entries..." value="{{ query }}">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="date" name="date" class="form-control" value="{{ date }}" title="Search by specific date">
+                    </div>
+                    <div class="col-md-2">
+                        <select name="month" class="form-select">
+                            <option value="">Month</option>
+                            {% for month_num, month_name in months %}
+                                <option value="{{ month_num }}" {% if month == month_num %}selected{% endif %}>{{ month_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="year" class="form-select">
+                            <option value="">Year</option>
+                            {% for year_num in years %}
+                                <option value="{{ year_num }}" {% if year == year_num %}selected{% endif %}>
+                                    {{ year_num }}{% if year_num == current_year %} (Current){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if entries %}
+            {% for entry in entries %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="{% url 'view_entry' entry.pk %}" class="entry-title">{{ entry.title }}</a>
+                            {% if entry.is_public %}
+                                <span class="badge bg-info">Public</span>
+                            {% endif %}
+                        </h5>
+                        <p class="card-text text-muted">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            Created on {{ entry.created_at|date:"F j, Y" }}
+                        </p>
+                        <div class="btn-group">
+                            <a href="{% url 'view_entry' entry.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                            <a href="{% url 'edit_entry' entry.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                No entries found matching your search criteria.
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Search Tips</h5>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-search me-2"></i>Search by keywords in title or content</li>
+                    <li><i class="bi bi-calendar me-2"></i>Filter by specific date, month, or year</li>
+                    <li><i class="bi bi-funnel me-2"></i>Results are sorted by date (newest first)</li>
+                    <li><i class="bi bi-person me-2"></i>Results show only your entries</li>
+                    <li><i class="bi bi-clock-history me-2"></i>Years range from {{ years.0 }} to {{ years|last }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

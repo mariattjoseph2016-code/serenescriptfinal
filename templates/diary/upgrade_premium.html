@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upgrade to Premium - Serene Script{% endblock %}
+
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card shadow-lg">
+                <div class="card-body text-center p-5">
+                    <h2 class="mb-4">
+                        <i class="bi bi-star-fill text-warning me-2"></i>
+                        Upgrade to Premium
+                    </h2>
+                    
+                    <div class="pricing-details mb-4">
+                        <h1 class="display-4 mb-3">{{ amount_display }}</h1>
+                        <p class="lead text-muted">per year</p>
+                    </div>
+
+                    <div class="features-list mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-palette fs-4 text-primary"></i>
+                                    <h5>Premium Templates</h5>
+                                    <p>Access exclusive diary templates</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-type fs-4 text-primary"></i>
+                                    <h5>Premium Fonts</h5>
+                                    <p>Use beautiful premium fonts</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-cloud-arrow-up fs-4 text-primary"></i>
+                                    <h5>Unlimited Storage</h5>
+                                    <p>Store unlimited diary entries</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-share fs-4 text-primary"></i>
+                                    <h5>Advanced Sharing</h5>
+                                    <p>Share with more control options</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="rzp-button" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-credit-card me-2"></i>
+                        Upgrade Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Function to check if Razorpay is loaded
+function checkRazorpayLoaded() {
+    return new Promise((resolve, reject) => {
+        if (typeof Razorpay !== 'undefined') {
+            resolve();
+        } else {
+            // Try loading the script again
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('Failed to load Razorpay SDK'));
+            document.head.appendChild(script);
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Wait for Razorpay to load
+    checkRazorpayLoaded()
+        .then(() => {
+            console.log('Razorpay SDK loaded successfully');
+            
+            var options = {
+                "key": "{{ razorpay_merchant_key }}",
+                "amount": "{{ razorpay_amount }}",
+                "currency": "{{ currency }}",
+                "name": "Serene Script",
+                "description": "Premium Membership Upgrade",
+                "image": "{% static 'images/logo.png' %}",
+                "order_id": "{{ razorpay_order_id }}",
+                "handler": function (response) {
+                    console.log('Payment successful', response);
+                    
+                    // Show loading state
+                    var button = document.getElementById('rzp-button');
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing Payment...';
+
+                    // Create a form to submit the payment details
+                    var form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = "{{ callback_url }}";
+
+                    // Add payment details
+                    var fields = {
+                        'razorpay_payment_id': response.razorpay_payment_id,
+                        'razorpay_order_id': response.razorpay_order_id,
+                        'razorpay_signature': response.razorpay_signature
+                    };
+
+                    for (var key in fields) {
+                        var input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        input.value = fields[key];
+                        form.appendChild(input);
+                    }
+
+                    // Show processing message
+                    var alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-info alert-dismissible fade show mt-3';
+                    alertDiv.innerHTML = `
+                        <strong>Processing Payment...</strong>
+                        <p class="mb-0">Please wait while we verify your payment.</p>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    document.querySelector('.card-body').appendChild(alertDiv);
+
+                    document.body.appendChild(form);
+                    form.submit();
+                },
+                "prefill": {
+                    "name": "{{ user_name }}",
+                    "email": "{{ user_email }}"
+                },
+                "theme": {
+                    "color": "#3399cc"
+                },
+                "modal": {
+                    "ondismiss": function() {
+                        console.log('Payment modal dismissed');
+                        // Reset button state if modal is dismissed
+                        var button = document.getElementById('rzp-button');
+                        button.disabled = false;
+                        button.innerHTML = '<i class="bi bi-credit-card me-2"></i>Upgrade Now';
+                    }
+                }
+            };
+
+            console.log('Initializing Razorpay with options:', options);
+            var rzp = new Razorpay(options);
+
+            document.getElementById('rzp-button').onclick = function(e) {
+                e.preventDefault();
+                console.log('Upgrade button clicked');
+                try {
+                    rzp.open();
+                } catch (error) {
+                    console.error('Error opening Razorpay:', error);
+                    alert('Unable to open payment window. Please try again.');
+                }
+            };
+        })
+        .catch(error => {
+            console.error('Error loading Razorpay:', error);
+            alert('Payment system is not available. Please try again later.');
+        });
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.feature-item {
+    padding: 1.5rem;
+    border-radius: 10px;
+    background: rgba(51, 153, 204, 0.05);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(51, 153, 204, 0.1);
+}
+
+.feature-item i {
+    margin-bottom: 1rem;
+}
+
+.feature-item h5 {
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.feature-item p {
+    color: #666;
+    margin-bottom: 0;
+}
+
+.btn-primary {
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(51, 153, 204, 0.2);
+}
+
+.btn-primary:disabled {
+    transform: none;
+    box-shadow: none;
+    opacity: 0.7;
+}
+</style>
+{% endblock %} 

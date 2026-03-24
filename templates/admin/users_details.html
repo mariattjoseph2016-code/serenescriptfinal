@@ -1,0 +1,76 @@
+{% extends "admin/custom_admin_base.html" %}
+{% load i18n static %}
+
+{% block title %}Users Details - {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block stats %}
+<div class="stat-card">
+  <h3>Total Users</h3>
+  <div class="stat-value">{{ total_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Active Users</h3>
+  <div class="stat-value">{{ active_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Inactive Users</h3>
+  <div class="stat-value">{{ inactive_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Staff Users</h3>
+  <div class="stat-value">{{ staff_users }}</div>
+</div>
+<div class="stat-card">
+  <h3>Superusers</h3>
+  <div class="stat-value">{{ superusers }}</div>
+</div>
+{% endblock %}
+
+{% block data_content %}
+<h2>User List</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Email</th>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Status</th>
+      <th>Premium</th>
+      <th>Entries</th>
+      <th>Joined</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.first_name }}</td>
+      <td>{{ user.last_name }}</td>
+      <td>
+        {% if user.is_active %}
+          <span style="color: green;">Active</span>
+        {% else %}
+          <span style="color: red;">Inactive</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if user.is_premium %}
+          <span style="color: gold;">Premium</span>
+        {% else %}
+          <span style="color: gray;">Free</span>
+        {% endif %}
+      </td>
+      <td>{{ user.entry_count }}</td>
+      <td>{{ user.date_joined|date:"M d, Y" }}</td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:auth_user_change' user.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:auth_user_delete' user.id %}" class="action-button delete-button">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

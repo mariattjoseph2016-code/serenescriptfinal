@@ -1,0 +1,15 @@
+Installed:
+Pillow>=9.0.0
+
+Missing or Conflict:
+Django==5.0.2 (Version conflict: (Django 4.2 (c:\users\dell\appdata\roaming\python\python313\site-packages), Requirement.parse('Django==5.0.2')))
+python-dotenv==1.0.1 (Not found)
+stripe==7.11.0 (Not found)
+reportlab==4.3.1 (Not found)
+weasyprint==61.1 (Not found)
+django-crispy-forms>=2.3 (Not found)
+crispy-bootstrap4==2024.1 (Not found)
+crispy-bootstrap5==2024.10 (Not found)
+django-allauth==0.61.1 (Not found)
+chardet==5.2.0 (Not found)
+xlsxwriter==3.2.0 (Not found)

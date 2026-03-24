@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}">
+<style>
+  /* Additional inline styles for sidebar */
+  #nav-sidebar .module th,
+  #nav-sidebar .module caption,
+  #nav-sidebar .module td,
+  #nav-sidebar a:link,
+  #nav-sidebar a:visited,
+  #nav-sidebar .app-* .section,
+  #nav-sidebar .app-* a,
+  #nav-sidebar .app-* th,
+  #nav-sidebar .app-* td,
+  #nav-sidebar .app-* caption {
+    color: #000 !important;
+  }
+  
+  #nav-sidebar .current-app .section:link,
+  #nav-sidebar .current-app .section:visited {
+    color: #000 !important;
+    font-weight: bold;
+  }
+  
+  #nav-filter {
+    color: #000 !important;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></h1>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %} 

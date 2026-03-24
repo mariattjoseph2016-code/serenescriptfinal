@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Entries Management - Serene Script{% endblock %}
+
+{% block content %}
+<style>
+    /* Sidebar menu item styles */
+    .sidebar .nav-link {
+        color: #000000 !important; /* Black color for all nav links */
+        font-weight: 500;
+    }
+    
+    .sidebar .nav-link:hover {
+        color: #333333 !important; /* Slightly lighter black on hover */
+    }
+    
+    .sidebar .nav-link.active {
+        color: #000000 !important; /* Keep active items black */
+        background-color: rgba(0, 0, 0, 0.1); /* Light background for active items */
+    }
+    
+    /* Sidebar heading styles */
+    .sidebar-heading {
+        color: #000000 !important; /* Black color for headings */
+        font-weight: 600;
+    }
+    
+    /* Ensure icons are also visible */
+    .sidebar .nav-link i {
+        color: #000000 !important;
+    }
+    
+    /* Entry card styles */
+    .entry-card {
+        transition: transform 0.2s;
+    }
+    
+    .entry-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .entry-meta {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    .entry-actions {
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+    
+    .entry-card:hover .entry-actions {
+        opacity: 1;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Management</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="bi bi-speedometer2 me-2"></i>Overview
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_users_details' %}">
+                            <i class="bi bi-people me-2"></i>Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'admin_entries_details' %}">
+                            <i class="bi bi-journal-text me-2"></i>Entries
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_access_requests' %}">
+                            <i class="bi bi-key me-2"></i>Access Requests
+                        </a>
+                    </li>
+                </ul>
+
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Reports</span>
+                </h6>
+                <ul class="nav flex-column mb-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#exportModal">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Data
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Entries Management</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshEntries">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                        </button>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-funnel me-2"></i>Filter
+                            {% if current_filter != 'all' %}
+                            <span class="badge bg-primary ms-1">{{ current_filter|title }}</span>
+                            {% endif %}
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                            <li><a class="dropdown-item {% if current_filter == 'all' %}active{% endif %}" href="?filter=all">All Entries</a></li>
+                            <li><a class="dropdown-item {% if current_filter == 'public' %}active{% endif %}" href="?filter=public">Public Only</a></li>
+                            <li><a class="dropdown-item {% if current_filter == 'private' %}active{% endif %}" href="?filter=private">Private Only</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item {% if current_filter == 'recent' %}active{% endif %}" href="?filter=recent">Recent (Last 7 days)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Entries</h5>
+                            <p class="card-text display-6">{{ total_entries }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Public Entries</h5>
+                            <p class="card-text display-6">{{ public_entries }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Private Entries</h5>
+                            <p class="card-text display-6">{{ private_entries }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entries Grid View -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+                {% for entry in entries %}
+                <div class="col">
+                    <div class="card h-100 entry-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0 text-truncate" title="{{ entry.title }}">{{ entry.title }}</h5>
+                            {% if entry.is_public %}
+                                <span class="badge bg-success">Public</span>
+                            {% else %}
+                                <span class="badge bg-danger">Private</span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text text-truncate">{{ entry.content|truncatechars:100 }}</p>
+                            <div class="entry-meta">
+                                <p class="mb-1"><i class="bi bi-person me-1"></i> {{ entry.user.username }}</p>
+                                <p class="mb-1"><i class="bi bi-calendar me-1"></i> {{ entry.created_at|date:"M d, Y" }}</p>
+                                <p class="mb-1"><i class="bi bi-file-text me-1"></i> {{ entry.get_template_display }}</p>
+                                <p class="mb-1"><i class="bi bi-type me-1"></i> {{ entry.get_font_display }}</p>
+                            </div>
+                        </div>
+                        <div class="card-footer entry-actions">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'view_entry' entry.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye me-1"></i> View
+                                </a>
+                                <!-- <a href="{% url 'admin:diary_diaryentry_change' entry.id %}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </a> -->
+                                <a href="{% url 'admin:diary_diaryentry_delete' entry.id %}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i> No entries found.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Table View Toggle -->
+            <div class="d-flex justify-content-end mb-3">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" id="gridViewBtn">
+                        <i class="bi bi-grid-3x3-gap me-1"></i> Grid
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="tableViewBtn">
+                        <i class="bi bi-table me-1"></i> Table
+                    </button>
+                </div>
+            </div>
+
+            <!-- Entries Table (Hidden by default) -->
+            <div class="card d-none" id="entriesTable">
+                <div class="card-header">
+                    <h5 class="mb-0">Entry List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Created</th>
+                                    <th>Visibility</th>
+                                    <th>Template</th>
+                                    <th>Font</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in entries %}
+                                <tr>
+                                    <td>{{ entry.title }}</td>
+                                    <td>{{ entry.user.username }}</td>
+                                    <td>{{ entry.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if entry.is_public %}
+                                            <span class="badge bg-success">Public</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Private</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ entry.get_template_display }}</td>
+                                    <td>{{ entry.get_font_display }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'view_entry' entry.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'admin:diary_diaryentry_change' entry.id %}" class="btn btn-sm btn-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'admin:diary_diaryentry_delete' entry.id %}" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Export Entries</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'admin_export' %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Select Data to Export</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="exportEntries" name="export_entries" checked>
+                            <label class="form-check-label" for="exportEntries">Entries</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Format</label>
+                        <select class="form-select" name="format">
+                            <option value="csv">CSV</option>
+                            <option value="xlsx">Excel</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Export</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Toggle between grid and table views
+    document.getElementById('gridViewBtn').addEventListener('click', function() {
+        document.querySelector('.row-cols-1').classList.remove('d-none');
+        document.getElementById('entriesTable').classList.add('d-none');
+        this.classList.add('active');
+        document.getElementById('tableViewBtn').classList.remove('active');
+    });
+    
+    document.getElementById('tableViewBtn').addEventListener('click', function() {
+        document.querySelector('.row-cols-1').classList.add('d-none');
+        document.getElementById('entriesTable').classList.remove('d-none');
+        this.classList.add('active');
+        document.getElementById('gridViewBtn').classList.remove('active');
+    });
+    
+    // Refresh button functionality
+    document.getElementById('refreshEntries').addEventListener('click', function() {
+        window.location.reload();
+    });
+</script>
+{% endblock %}
+{% endblock %} 

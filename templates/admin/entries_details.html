@@ -1,0 +1,99 @@
+{% extends "admin/custom_admin_base.html" %}
+{% load i18n static %}
+
+{% block title %}Entries Details - {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block stats %}
+<div class="stat-card">
+  <h3>Total Entries</h3>
+  <div class="stat-value">{{ total_entries }}</div>
+</div>
+<div class="stat-card">
+  <h3>Public Entries</h3>
+  <div class="stat-value">{{ public_entries }}</div>
+</div>
+<div class="stat-card">
+  <h3>Private Entries</h3>
+  <div class="stat-value">{{ private_entries }}</div>
+</div>
+{% endblock %}
+
+{% block data_content %}
+<h2>Recent Entries</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Author</th>
+      <th>Visibility</th>
+      <th>Template</th>
+      <th>Font</th>
+      <th>Created</th>
+      <th>Updated</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for entry in recent_entries %}
+    <tr>
+      <td>{{ entry.title }}</td>
+      <td>{{ entry.user.username }}</td>
+      <td>
+        {% if entry.is_public %}
+          <span style="color: green;">Public</span>
+        {% else %}
+          <span style="color: red;">Private</span>
+        {% endif %}
+      </td>
+      <td>{{ entry.get_template_display }}</td>
+      <td>{{ entry.get_font_display }}</td>
+      <td>{{ entry.created_at|date:"M d, Y" }}</td>
+      <td>{{ entry.updated_at|date:"M d, Y" }}</td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:diary_diaryentry_change' entry.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:diary_diaryentry_delete' entry.id %}" class="action-button delete-button">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>All Entries</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Author</th>
+      <th>Visibility</th>
+      <th>Template</th>
+      <th>Font</th>
+      <th>Created</th>
+      <th>Updated</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <td>{{ entry.title }}</td>
+      <td>{{ entry.user.username }}</td>
+      <td>
+        {% if entry.is_public %}
+          <span style="color: green;">Public</span>
+        {% else %}
+          <span style="color: red;">Private</span>
+        {% endif %}
+      </td>
+      <td>{{ entry.get_template_display }}</td>
+      <td>{{ entry.get_font_display }}</td>
+      <td>{{ entry.created_at|date:"M d, Y" }}</td>
+      <td>{{ entry.updated_at|date:"M d, Y" }}</td>
+      <td class="action-buttons">
+        <a href="{% url 'admin:diary_diaryentry_change' entry.id %}" class="action-button edit-button">Edit</a>
+        <a href="{% url 'admin:diary_diaryentry_delete' entry.id %}" class="action-button delete-button">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 
